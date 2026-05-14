@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Factures - FCE Madagascar</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #6c757d;
+            --accent-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.2);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #004494;
+        }
+        
+        .btn-generate {
+            background-color: var(--success-color);
+            margin-right: 10px;
+        }
+        
+        .btn-generate:hover {
+            background-color: #218838;
+        }
+        
+        .btn-reset {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-reset:hover {
+            background-color: #5a6268;
+        }
+        
+        .actions {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .preview-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+        }
+        
+        .preview-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .invoice-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .invoice-item {
+            margin-bottom: 15px;
+        }
+        
+        .invoice-item strong {
+            display: inline-block;
+            width: 180px;
+            color: var(--dark-color);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--secondary-color);
+            font-size: 14px;
+        }
+        
+        @media print {
+            .form-container, .actions, header, footer {
+                display: none;
+            }
+            
+            .preview-container {
+                box-shadow: none;
+                padding: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .invoice-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <div class="logo">FCE</div>
+                <div>Réseau National des Chemins de Fer Malagasy</div>
+            </div>
+            <h1>Gestion des Factures</h1>
+            <p class="subtitle">Direction de la F.C.E - Ligne Ferroviaire Fianarantsoa Côte-Est</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <form id="invoiceForm">
+            <div class="form-container">
+                <div class="form-section">
+                    <h2>Informations de la Facture</h2>
+                    <div class="form-group">
+                        <label for="invoiceNumber">Numéro de Facture</label>
+                        <input type="text" id="invoiceNumber" name="invoiceNumber" placeholder="Ex: 584/AA/SNPAR" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="invoiceDate">Date d'Émission</label>
+                        <input type="date" id="invoiceDate" name="invoiceDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dueDate">Date d'Échéance</label>
+                        <input type="date" id="dueDate" name="dueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fiscalYear">Exercice</label>
+                        <input type="text" id="fiscalYear" name="fiscalYear" value="2025" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="month">Mois</label>
+                        <select id="month" name="month" required>
+                            <option value="">Sélectionner un mois</option>
+                            <option value="JANVIER">Janvier</option>
+                            <option value="FEVRIER">Février</option>
+                            <option value="MARS">Mars</option>
+                            <option value="AVRIL">Avril</option>
+                            <option value="MAI">Mai</option>
+                            <option value="JUIN">Juin</option>
+                            <option value="JUILLET">Juillet</option>
+                            <option value="AOUT">Août</option>
+                            <option value="SEPTEMBRE">Septembre</option>
+                            <option value="OCTOBRE">Octobre</option>
+                            <option value="NOVEMBRE">Novembre</option>
+                            <option value="DECEMBRE">Décembre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Informations de Location</h2>
+                    <div class="form-group">
+                        <label for="locationId">ID Location</label>
+                        <input type="text" id="locationId" name="locationId" placeholder="Ex: Lgt N°08 Cité Gare" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="departure">Départ</label>
+                        <input type="text" id="departure" name="departure" value="FIANARANTSOA" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">Destination</label>
+                        <input type="text" id="destination" name="destination" placeholder="Ex: VOHIMASINA" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stationCode">Code Gare</label>
+                        <input type="text" id="stationCode" name="stationCode" placeholder="Ex: 481" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="agreementNumber">N° Convention</label>
+                        <input type="text" id="agreementNumber" name="agreementNumber" placeholder="Ex: 481009/Bât/18">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Détails Financiers</h2>
+                    <div class="form-group">
+                        <label for="debitAccount">Compte à Débuter</label>
+                        <input type="text" id="debitAccount" name="debitAccount" placeholder="Ex: 41 581 059" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">Montant (Ar)</label>
+                        <input type="number" id="amount" name="amount" min="0" step="100" placeholder="Ex: 14100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taxFreeAmount">Montant hors taxe</label>
+                        <input type="number" id="taxFreeAmount" name="taxFreeAmount" min="0" step="100" placeholder="Ex: 14100">
+                    </div>
+                    <div class="form-group">
+                        <label for="vat">TVA 20%</label>
+                        <input type="number" id="vat" name="vat" min="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="bankFees">Frais Bancaires</label>
+                        <input type="number" id="bankFees" name="bankFees" min="0" step="100" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Description et Responsable</h2>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Ex: Location de batiment de 25m² à Vohimasina mois de JUIN 2025" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="responsible">Nom du Responsable Patrimoine</label>
+                    <input type="text" id="responsible" name="responsible" placeholder="Ex: RASOAVOLOUONIAINA Paule Laurence" required>
+                </div>
+                <div class="form-group">
+                    <label for="dm">DM</label>
+                    <input type="text" id="dm" name="dm" placeholder="Ex: 04">
+                </div>
+                <div class="form-group">
+                    <label for="paymentStatus">Statut Paiement</label>
+                    <select id="paymentStatus" name="paymentStatus" required>
+                        <option value="EN ATTENTE">En attente</option>
+                        <option value="PARTIEL">Partiel</option>
+                        <option value="PAYE">Payé</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" id="generateBtn" class="btn btn-generate">Générer la Facture</button>
+                <button type="reset" class="btn btn-reset">Réinitialiser</button>
+            </div>
+        </form>
+
+        <div class="preview-container" id="previewSection" style="display: none;">
+            <div class="preview-header">
+                <h2>Facture FCE - Aperçu</h2>
+                <p>Réseau National des Chemins de Fer Malagasy</p>
+                <p>Direction de la F.C.E - Ligne Ferroviaire Fianarantsoa Côte-Est</p>
+            </div>
+
+            <div class="invoice-details">
+                <div>
+                    <div class="invoice-item">
+                        <strong>Numéro de Facture:</strong> <span id="previewInvoiceNumber"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>Date d'Émission:</strong> <span id="previewInvoiceDate"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>Date d'Échéance:</strong> <span id="previewDueDate"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>Exercice:</strong> <span id="previewFiscalYear"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>Mois:</strong> <span id="previewMonth"></span>
+                    </div>
+                </div>
+                <div>
+                    <div class="invoice-item">
+                        <strong>Départ:</strong> <span id="previewDeparture"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>Destination:</strong> <span id="previewDestination"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>Code Gare:</strong> <span id="previewStationCode"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>N° Convention:</strong> <span id="previewAgreementNumber"></span>
+                    </div>
+                    <div class="invoice-item">
+                        <strong>DM:</strong> <span id="previewDm"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-item">
+                <strong>Compte à Débuter:</strong> <span id="previewDebitAccount"></span>
+            </div>
+            
+            <div class="invoice-item">
+                <strong>Description:</strong> <span id="previewDescription"></span>
+            </div>
+            
+            <div class="invoice-item">
+                <strong>Montant (Ar):</strong> <span id="previewAmount"></span>
+            </div>
+            
+            <div class="invoice-item">
+                <strong>Montant hors taxe:</strong> <span id="previewTaxFreeAmount"></span>
+            </div>
+            
+            <div class="invoice-item">
+                <strong>TVA 20%:</strong> <span id="previewVat"></span>
+            </div>
+            
+            <div class="invoice-item">
+                <strong>Frais Bancaires:</strong> <span id="previewBankFees"></span>
+            </div>
+            
+            <div class="invoice-item">
+                <strong>Responsable Patrimoine:</strong> <span id="previewResponsible"></span>
+            </div>
+            
+            <div class="invoice-item">
+                <strong>Statut Paiement:</strong> <span id="previewPaymentStatus"></span>
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button type="button" id="printBtn" class="btn">Imprimer la Facture</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>FCE Madagascar &copy; 2025 - Direction de la F.C.E - Ligne Ferroviaire Fianarantsoa Côte-Est</p>
+            <p>1 Avenue du Général LECLERC, Ampasaribazaha - B.P. 1003 - BOA 0009 02000 12945640000 88</p>
+            <p>Web: www.fce-madagascar.net - fb: FCE-madagascar</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date values
+            const today = new Date();
+            const dueDate = new Date();
+            dueDate.setDate(today.getDate() + 10);
+            
+            document.getElementById('invoiceDate').valueAsDate = today;
+            document.getElementById('dueDate').valueAsDate = dueDate;
+            
+            // Generate invoice preview
+            document.getElementById('generateBtn').addEventListener('click', function() {
+                // Basic validation
+                const form = document.getElementById('invoiceForm');
+                if (!form.checkValidity()) {
+                    alert('Veuillez remplir tous les champs obligatoires.');
+                    return;
+                }
+                
+                // Update preview
+                document.getElementById('previewInvoiceNumber').textContent = document.getElementById('invoiceNumber').value;
+                document.getElementById('previewInvoiceDate').textContent = formatDate(document.getElementById('invoiceDate').value);
+                document.getElementById('previewDueDate').textContent = formatDate(document.getElementById('dueDate').value);
+                document.getElementById('previewFiscalYear').textContent = document.getElementById('fiscalYear').value;
+                document.getElementById('previewMonth').textContent = document.getElementById('month').value;
+                document.getElementById('previewDeparture').textContent = document.getElementById('departure').value;
+                document.getElementById('previewDestination').textContent = document.getElementById('destination').value;
+                document.getElementById('previewStationCode').textContent = document.getElementById('stationCode').value;
+                document.getElementById('previewAgreementNumber').textContent = document.getElementById('agreementNumber').value || 'N/A';
+                document.getElementById('previewDm').textContent = document.getElementById('dm').value || 'N/A';
+                document.getElementById('previewDebitAccount').textContent = document.getElementById('debitAccount').value;
+                document.getElementById('previewDescription').textContent = document.getElementById('description').value;
+                document.getElementById('previewAmount').textContent = formatCurrency(document.getElementById('amount').value);
+                document.getElementById('previewTaxFreeAmount').textContent = formatCurrency(document.getElementById('taxFreeAmount').value || document.getElementById('amount').value);
+                document.getElementById('previewVat').textContent = formatCurrency(document.getElementById('vat').value);
+                document.getElementById('previewBankFees').textContent = formatCurrency(document.getElementById('bankFees').value);
+                document.getElementById('previewResponsible').textContent = document.getElementById('responsible').value;
+                document.getElementById('previewPaymentStatus').textContent = document.getElementById('paymentStatus').value;
+                
+                // Show preview section
+                document.getElementById('previewSection').style.display = 'block';
+                
+                // Scroll to preview
+                document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Print invoice
+            document.getElementById('printBtn').addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Helper function to format date
+            function formatDate(dateString) {
+                const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+                return new Date(dateString).toLocaleDateString('fr-FR', options);
+            }
+            
+            // Helper function to format currency
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2 }).format(amount) + ' Ar';
+            }
+            
+            // Auto-calculate tax-free amount if not provided
+            document.getElementById('amount').addEventListener('change', function() {
+                const taxFreeInput = document.getElementById('taxFreeAmount');
+                if (!taxFreeInput.value) {
+                    taxFreeInput.value = this.value;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
